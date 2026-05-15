@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Plivo IVR Demo</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #0f1115;
+      color: #f5f7fb;
+    }
+    .wrap {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 32px 20px;
+    }
+    .card {
+      background: #171b22;
+      border: 1px solid #2a3140;
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 20px 50px rgba(0,0,0,.25);
+      margin-bottom: 18px;
+    }
+    h1 {
+      margin: 0 0 10px;
+      font-size: 34px;
+    }
+    p, li, label, small { color: #b9c2d3; }
+    input, button {
+      font: inherit;
+      border-radius: 12px;
+      border: 1px solid #344055;
+      padding: 14px 16px;
+    }
+    input {
+      width: 100%;
+      background: #0f131a;
+      color: #fff;
+      box-sizing: border-box;
+      margin: 10px 0 12px;
+    }
+    button {
+      background: #5b7cfa;
+      color: white;
+      border: 0;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button:hover { opacity: .95; }
+    code { background: #0f131a; padding: 2px 6px; border-radius: 6px; }
+    .ok { color: #98f5c9; }
+    .bad { color: #ffb3b3; }
+    pre {
+      background: #0f131a;
+      padding: 14px;
+      border-radius: 12px;
+      overflow: auto;
+      white-space: pre-wrap;
+      border: 1px solid #2a3140;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>Plivo Secure IVR Demo</h1>
+      <p>Outbound call → OTP verification → language menu → audio or live associate.</p>
+      <p>Webhook base: <code>{{ server_url }}</code></p>
+      <p>Status: <span class="{{ 'ok' if configured else 'bad' }}">{{ 'Ready' if configured else 'Missing config' }}</span></p>
+    </div>
+
+    <div class="card">
+      <form id="callForm">
+        <label for="phone">Phone number to call</label>
+        <input id="phone" name="phone_number" placeholder="+9180XXXXXXXX" required>
+        <button type="submit">Initiate Call</button>
+      </form>
+      <pre id="result">Waiting for input...</pre>
+    </div>
+
+    <div class="card">
+      <h3>Demo flow</h3>
+      <ol>
+        <li>Call connects.</li>
+        <li>Enter OTP <code>1503</code>.</li>
+        <li>Select language: <code>1</code> English or <code>2</code> Spanish.</li>
+        <li>Select action: <code>1</code> audio or <code>2</code> live associate.</li>
+      </ol>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById('callForm');
+    const result = document.getElementById('result');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      result.textContent = 'Calling...';
+      const phone = document.getElementById('phone').value.trim();
+
+      try {
+        const res = await fetch('/initiate-call', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({phone_number: phone})
+        });
+        const data = await res.json();
+        result.textContent = JSON.stringify(data, null, 2);
+      } catch (err) {
+        result.textContent = String(err);
+      }
+    });
+  </script>
+</body>
+</html>
